@@ -1,0 +1,96 @@
+<div class="page-header">
+  <div>
+    <h1>Comprobantes</h1>
+    <p class="subtitle">Facturas y boletas emitidas</p>
+  </div>
+  @if (auth.hasRole('Admin', 'Vendedor')) {
+    <a class="btn" routerLink="/comprobantes/nuevo">+ Nueva venta</a>
+  }
+</div>
+
+@if (error()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+<section class="card filters">
+  <form class="form-row" (ngSubmit)="search()">
+    <label>Tipo
+      <select name="tipo" [(ngModel)]="tipo">
+        <option value="">Todos</option>
+        <option value="Factura">Factura</option>
+        <option value="Boleta">Boleta</option>
+      </select>
+    </label>
+    <label>Desde <input type="date" name="desde" [(ngModel)]="desde" /></label>
+    <label>Hasta <input type="date" name="hasta" [(ngModel)]="hasta" /></label>
+    <button type="submit">Filtrar</button>
+  </form>
+</section>
+
+<div class="content" [class.with-detail]="selected()">
+  <section class="card">
+    <table>
+      <thead>
+        <tr><th>Número</th><th>Fecha</th><th>Cliente</th><th class="num">Total</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        @for (i of result()?.items; track i.id) {
+          <tr (click)="open(i.id)" [class.current]="selected()?.id === i.id">
+            <td><strong>{{ i.numero }}</strong><br /><small class="muted">{{ i.tipo }}</small></td>
+            <td>{{ i.fechaEmision | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ i.cliente }}<br /><small class="muted">{{ i.documentoCliente }}</small></td>
+            <td class="num">{{ i.total | currency: 'PEN' : 'S/ ' }}</td>
+            <td><span class="badge" [class.ok]="i.estado === 'Emitido'" [class.void]="i.estado === 'Anulado'">{{ i.estado }}</span></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="empty">No hay comprobantes para estos filtros</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if (result(); as r) {
+      <div class="pager">
+        <span class="muted">{{ r.total }} comprobantes · página {{ page() }} de {{ totalPages() }}</span>
+        <div>
+          <button class="secondary small" [disabled]="page() === 1" (click)="goTo(page() - 1)">Anterior</button>
+          <button class="secondary small" [disabled]="page() >= totalPages()" (click)="goTo(page() + 1)">Siguiente</button>
+        </div>
+      </div>
+    }
+  </section>
+
+  @if (selected(); as d) {
+    <aside class="card detail">
+      <div class="detail-header">
+        <div><h2>{{ d.tipo }} {{ d.numero }}</h2><span class="muted">{{ d.fechaEmision | date: 'dd/MM/yyyy HH:mm' }}</span></div>
+        <button class="secondary small" (click)="selected.set(null)" aria-label="Cerrar">✕</button>
+      </div>
+      <p><strong>{{ d.cliente }}</strong><br /><span class="muted">{{ d.documentoCliente }}</span></p>
+
+      <table class="items">
+        <thead><tr><th>Descripción</th><th class="num">Cant.</th><th class="num">Importe</th></tr></thead>
+        <tbody>
+          @for (it of d.items; track it.codigo) {
+            <tr><td>{{ it.descripcion }}</td><td class="num">{{ it.cantidad }}</td><td class="num">{{ it.precioVenta | currency: 'PEN' : 'S/ ' }}</td></tr>
+          }
+        </tbody>
+      </table>
+      <dl class="totals">
+        <dt>Op. gravada</dt><dd>{{ d.operacionGravada | currency: 'PEN' : 'S/ ' }}</dd>
+        <dt>IGV 18%</dt><dd>{{ d.igv | currency: 'PEN' : 'S/ ' }}</dd>
+        <dt class="total">Total</dt><dd class="total">{{ d.total | currency: 'PEN' : 'S/ ' }}</dd>
+      </dl>
+
+      <button class="secondary" (click)="downloadXml(d.id)">Descargar XML (UBL 2.1)</button>
+
+      @if (d.estado === 'Anulado') {
+        <div class="alert error void-info">Anulado: {{ d.motivoAnulacion }}</div>
+      } @else if (auth.hasRole('Admin', 'Contador')) {
+        <div class="void-form">
+          <label>Motivo de anulación <input #motivo placeholder="Ej. error en cantidad" /></label>
+          <button class="danger" (click)="voidInvoice(d, motivo.value)">Anular comprobante</button>
+        </div>
+      }
+    </aside>
+  }
+</div>

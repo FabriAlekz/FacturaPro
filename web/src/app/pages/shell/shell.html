@@ -1,0 +1,22 @@
+<div class="layout">
+  <aside>
+    <div class="brand">Factura<strong>Pro</strong></div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/comprobantes" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Comprobantes</a>
+      @if (auth.hasRole('Admin', 'Vendedor')) {
+        <a routerLink="/comprobantes/nuevo" routerLinkActive="active">Nueva venta</a>
+      }
+      <a routerLink="/productos" routerLinkActive="active">Productos</a>
+      <a routerLink="/clientes" routerLinkActive="active">Clientes</a>
+    </nav>
+    @if (auth.session(); as s) {
+      <div class="user">
+        <strong>{{ s.nombreCompleto }}</strong>
+        <span>{{ s.role }} · {{ s.empresa }}</span>
+        <button class="secondary small" (click)="auth.logout()">Cerrar sesión</button>
+      </div>
+    }
+  </aside>
+  <main><router-outlet /></main>
+</div>

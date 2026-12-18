@@ -1,0 +1,6 @@
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.card { width: 100%; max-width: 380px; }
+.brand { font-size: 26px; color: var(--primary); strong { font-weight: 800; } }
+form { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+.demo { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px;
+  p { width: 100%; margin: 0 0 4px; font-size: 13px; } }

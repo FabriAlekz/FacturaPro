@@ -1,0 +1,45 @@
+<div class="page-header">
+  <div>
+    <h1>Clientes</h1>
+    <p class="subtitle">Clientes con RUC reciben factura; con DNI, boleta.</p>
+  </div>
+</div>
+
+@if (error()) { <div class="alert error">{{ error() }}</div> }
+@if (success()) { <div class="alert success">{{ success() }}</div> }
+
+@if (auth.hasRole('Admin', 'Vendedor')) {
+  <section class="card" style="margin-bottom: 16px">
+    <h2>Nuevo cliente</h2>
+    <form class="form-row" [formGroup]="form" (ngSubmit)="create()">
+      <label>Tipo
+        <select formControlName="tipoDocumento"><option value="RUC">RUC</option><option value="DNI">DNI</option></select>
+      </label>
+      <label>N.º documento <input formControlName="numeroDocumento" maxlength="11" /></label>
+      <label style="flex: 1">Razón social / Nombre <input formControlName="razonSocial" /></label>
+      <label>Correo <input type="email" formControlName="email" /></label>
+      <button type="submit" [disabled]="form.invalid">Guardar</button>
+    </form>
+  </section>
+}
+
+<section class="card">
+  <form class="form-row" style="margin-bottom: 12px" (ngSubmit)="load()">
+    <label style="flex: 1">Buscar <input name="search" [(ngModel)]="search" placeholder="Nombre o documento" /></label>
+    <button type="submit" class="secondary">Buscar</button>
+  </form>
+  <table>
+    <thead><tr><th>Documento</th><th>Razón social</th><th>Correo</th></tr></thead>
+    <tbody>
+      @for (c of customers(); track c.id) {
+        <tr>
+          <td><span class="badge" [class.ok]="c.tipoDocumento === 'RUC'">{{ c.tipoDocumento }}</span> {{ c.numeroDocumento }}</td>
+          <td>{{ c.razonSocial }}</td>
+          <td>{{ c.email ?? '—' }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="3" class="empty">Sin clientes</td></tr>
+      }
+    </tbody>
+  </table>
+</section>

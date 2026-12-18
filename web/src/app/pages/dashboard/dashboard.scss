@@ -1,0 +1,11 @@
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi { display: flex; flex-direction: column; gap: 6px; padding: 16px;
+  span { color: var(--muted); font-size: 13px; }
+  strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+  &.alerta strong { color: var(--warning); } }
+.grid { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; align-items: start; }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 200px; border-bottom: 1px solid var(--border); }
+.bar { flex: 1; background: var(--primary); border-radius: 3px 3px 0 0; min-height: 2px; opacity: .85;
+  &:hover { opacity: 1; } }
+.axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }

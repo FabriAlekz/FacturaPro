@@ -1,0 +1,54 @@
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">Indicadores del mes actual (solo comprobantes emitidos)</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+@if (data(); as d) {
+  <section class="kpis">
+    <div class="card kpi"><span>Ventas del mes</span><strong>{{ d.ventasMes | currency: 'PEN' : 'S/ ' }}</strong></div>
+    <div class="card kpi"><span>IGV del mes</span><strong>{{ d.igvMes | currency: 'PEN' : 'S/ ' }}</strong></div>
+    <div class="card kpi"><span>Comprobantes</span><strong>{{ d.comprobantesMes }}</strong></div>
+    <div class="card kpi"><span>Ticket promedio</span><strong>{{ d.ticketPromedio | currency: 'PEN' : 'S/ ' }}</strong></div>
+    <div class="card kpi" [class.alerta]="d.productosStockBajo > 0">
+      <span>Productos con stock bajo</span><strong>{{ d.productosStockBajo }}</strong>
+    </div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Ventas de los últimos 30 días</h2>
+      <div class="chart" role="img" aria-label="Gráfico de barras de ventas diarias">
+        @for (b of bars(); track b.fecha) {
+          <div class="bar" [style.height.%]="b.height" [title]="(b.fecha | date: 'dd/MM') + ': S/ ' + (b.total | number: '1.2-2')"></div>
+        }
+      </div>
+      <div class="axis">
+        <span>{{ bars()[0]?.fecha | date: 'dd MMM' }}</span>
+        <span>{{ bars()[bars().length - 1]?.fecha | date: 'dd MMM' }}</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Top 5 productos del mes</h2>
+      <table>
+        <thead><tr><th>Producto</th><th class="num">Unid.</th><th class="num">Ventas (sin IGV)</th></tr></thead>
+        <tbody>
+          @for (p of d.topProductos; track p.codigo) {
+            <tr><td>{{ p.descripcion }}<br /><small class="muted">{{ p.codigo }}</small></td>
+              <td class="num">{{ p.unidades }}</td><td class="num">{{ p.ventas | currency: 'PEN' : 'S/ ' }}</td></tr>
+          } @empty {
+            <tr><td colspan="3" class="empty">Sin ventas este mes</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+} @else if (!error()) {
+  <p class="muted">Cargando…</p>
+}

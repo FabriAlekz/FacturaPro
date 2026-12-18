@@ -1,0 +1,10 @@
+.layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; align-items: start; }
+.card > label { margin-bottom: 16px; }
+.add { margin-bottom: 16px; .grow { flex: 1; min-width: 260px; } }
+.qty { width: 80px; text-align: right; }
+.summary { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 8px;
+  h2, p { margin: 0; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 8px 0 12px;
+    dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+    .total { font-weight: 700; font-size: 18px; } } }
+@media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }

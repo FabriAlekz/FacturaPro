@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div>
+    <h1>Nueva venta</h1>
+    <p class="subtitle">El tipo de comprobante se define por el documento del cliente: RUC → factura, DNI → boleta.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert error">{{ error() }}</div>
+}
+
+<div class="layout">
+  <section class="card">
+    <label>Cliente
+      <select [ngModel]="customerId()" (ngModelChange)="customerId.set($event)">
+        <option value="" disabled>Seleccione un cliente…</option>
+        @for (c of customers(); track c.id) {
+          <option [value]="c.id">{{ c.razonSocial }} — {{ c.tipoDocumento }} {{ c.numeroDocumento }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="form-row add">
+      <label class="grow">Producto
+        <select [(ngModel)]="selectedProductId">
+          <option value="">Seleccione un producto…</option>
+          @for (p of availableProducts(); track p.id) {
+            <option [value]="p.id">{{ p.codigo }} · {{ p.descripcion }} ({{ p.precioConIgv | currency: 'PEN' : 'S/ ' }}, stock {{ p.stock }})</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="secondary" [disabled]="!selectedProductId" (click)="addLine()">Agregar</button>
+    </div>
+
+    <table>
+      <thead><tr><th>Producto</th><th class="num">V. unit.</th><th class="num">Cantidad</th><th class="num">Importe</th><th></th></tr></thead>
+      <tbody>
+        @for (l of lines(); track l.product.id) {
+          <tr>
+            <td>{{ l.product.descripcion }}<br /><small class="muted">{{ l.product.codigo }} · stock {{ l.product.stock }}</small></td>
+            <td class="num">{{ l.product.valorUnitario | currency: 'PEN' : 'S/ ' }}</td>
+            <td class="num"><input class="qty" type="number" min="1" [max]="l.product.stock" [ngModel]="l.cantidad" (ngModelChange)="setQuantity(l, $event)" /></td>
+            <td class="num">{{ lineTotal(l) | currency: 'PEN' : 'S/ ' }}</td>
+            <td><button class="danger small" (click)="removeLine(l)" aria-label="Quitar">✕</button></td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="empty">Agregue productos a la venta</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <aside class="card summary">
+    <h2>{{ tipo() }} electrónica</h2>
+    <p class="muted">Serie {{ tipo() === 'Factura' ? 'F001' : 'B001' }}</p>
+    <dl>
+      <dt>Op. gravada</dt><dd>{{ totals().gravada | currency: 'PEN' : 'S/ ' }}</dd>
+      <dt>IGV 18%</dt><dd>{{ totals().igv | currency: 'PEN' : 'S/ ' }}</dd>
+      <dt class="total">Total</dt><dd class="total">{{ totals().total | currency: 'PEN' : 'S/ ' }}</dd>
+    </dl>
+    <button [disabled]="!customerId() || lines().length === 0 || saving()" (click)="emit()">
+      {{ saving() ? 'Emitiendo…' : 'Emitir ' + tipo() }}
+    </button>
+  </aside>
+</div>
